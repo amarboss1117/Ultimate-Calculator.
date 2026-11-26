@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080d18">
+<title>ULTIMATE CALCULATOR — Amar Boss</title>
+<style>
+:root{--bg:#080d18;--panel:#101a2b;--display:#0b1423;--key:#17243a;--key2:#203b60;--text:#eef5ff;--muted:#8fa5c2;--accent:#1687ff;--green:#10b981;--line:#233550;--shadow:0 16px 40px #0006}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% -10%,#17345b 0,#080d18 48%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;display:flex;justify-content:center;padding:18px 12px calc(20px + env(safe-area-inset-bottom))}
+body.light{--bg:#edf2f8;--panel:#fff;--display:#f4f7fb;--key:#e8eef6;--key2:#d4e4f8;--text:#152338;--muted:#63758c;--accent:#086bd5;--green:#07875f;--line:#d7e0eb;--shadow:0 12px 35px #18304a1c;background:linear-gradient(145deg,#e9f2ff,#f7f9fc)}
+.app{width:min(100%,440px);align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:25px;padding:17px;box-shadow:var(--shadow)}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
+.brand{font-size:17px;font-weight:900;letter-spacing:1.1px}.brand span{color:var(--accent)}.creator{font-size:10px;color:var(--muted);letter-spacing:.7px;margin-top:3px}
+.tools{display:flex;gap:7px}.tool{border:1px solid var(--line);background:var(--key);color:var(--text);border-radius:10px;padding:9px 10px;font-weight:750;font-size:11px}
+.screen{background:var(--display);border:1px solid var(--line);border-radius:18px;padding:16px 14px 13px;min-height:125px;display:flex;flex-direction:column;justify-content:flex-end;margin-bottom:13px;overflow:hidden}
+.expression{color:var(--muted);font-size:17px;min-height:27px;overflow-wrap:anywhere;text-align:right}
+.result{font-size:clamp(30px,8vw,42px);font-weight:750;text-align:right;min-height:51px;overflow-wrap:anywhere;line-height:1.2}
+.status{font-size:10px;color:var(--muted);text-align:right;margin-top:7px}
+.science{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+button.key{border:1px solid var(--line);background:var(--key);color:var(--text);height:56px;border-radius:14px;font-size:18px;font-weight:650;box-shadow:0 3px 0 #00000018;touch-action:manipulation}
+button.key:active,.tool:active{transform:translateY(1px);filter:brightness(1.12)}
+.science .key{height:43px;font-size:13px;color:var(--muted);border-radius:11px}
+.key.operator{background:var(--key2);color:var(--text)}.key.clear{color:#ff7d87;background:#482432;border-color:#693344}.key.equal{background:linear-gradient(135deg,var(--accent),#0758b8);border-color:transparent;color:white;font-size:23px}
+body.light .key.clear{background:#fff0f1}
+.footer{text-align:center;color:var(--muted);font-size:10px;margin-top:15px;letter-spacing:.4px}
+.history-panel{display:none;margin-top:13px;border:1px solid var(--line);border-radius:15px;padding:12px;background:var(--display)}
+.history-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;font-weight:800}
+.history-list{max-height:190px;overflow:auto}.history-item{padding:8px 3px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.history-item:last-child{border:0}.history-item strong{display:block;color:var(--text);font-size:14px;margin-top:3px}
+.small-action{background:transparent;color:var(--accent);border:0;font-weight:800;padding:5px}
+@media(max-width:360px){.app{padding:12px}.key{height:51px!important}.science{gap:6px}.keys{gap:6px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header>
+ <div><div class="brand">ULTIMATE <span>CALCULATOR</span></div><div class="creator">CREATED BY AMAR BOSS</div></div>
+ <div class="tools"><button class="tool" id="angle">DEG</button><button class="tool" id="theme">☼</button></div>
+</header>
+<section class="screen" aria-live="polite">
+ <div class="expression" id="expression">Ready</div>
+ <div class="result" id="result">0</div>
+ <div class="status" id="status">Scientific mode</div>
+</section>
+<div class="science">
+ <button class="key" data-insert="sin(">sin</button><button class="key" data-insert="cos(">cos</button><button class="key" data-insert="tan(">tan</button><button class="key" data-insert="sqrt(">√</button>
+ <button class="key" data-insert="asin(">sin⁻¹</button><button class="key" data-insert="acos(">cos⁻¹</button><button class="key" data-insert="atan(">tan⁻¹</button><button class="key" data-insert="^">xʸ</button>
+ <button class="key" data-insert="log(">log</button><button class="key" data-insert="ln(">ln</button><button class="key" data-insert="(">(</button><button class="key" data-insert=")">)</button>
+</div>
+<div class="keys">
+ <button class="key clear" data-action="clear">AC</button><button class="key operator" data-action="delete">DEL</button><button class="key operator" data-insert="%">%</button><button class="key operator" data-insert="÷">÷</button>
+ <button class="key" data-insert="7">7</button><button class="key" data-insert="8">8</button><button class="key" data-insert="9">9</button><button class="key operator" data-insert="×">×</button>
+ <button class="key" data-insert="4">4</button><button class="key" data-insert="5">5</button><button class="key" data-insert="6">6</button><button class="key operator" data-insert="−">−</button>
+ <button class="key" data-insert="1">1</button><button class="key" data-insert="2">2</button><button class="key" data-insert="3">3</button><button class="key operator" data-insert="+">+</button>
+ <button class="key" data-insert="0">0</button><button class="key" data-insert=".">.</button><button class="key" data-insert="π">π</button><button class="key" data-insert="e">e</button>
+ <button class="key" data-insert="^2">x²</button><button class="key" data-insert="!">n!</button><button class="key operator" data-action="sign">±</button><button class="key equal" data-action="equals">=</button>
+</div>
+<section class="history-panel" id="historyPanel">
+ <div class="history-head"><span>CALCULATION HISTORY</span><button class="small-action" id="clearHistory">CLEAR</button></div>
+ <div class="history-list" id="historyList">No calculations yet.</div>
+</section>
+<div class="tools" style="justify-content:center;margin-top:12px"><button class="tool" id="historyToggle">HISTORY</button></div>
+<div class="footer">ONE CODE • ONE WORLD &nbsp; | &nbsp; AMAR BOSS</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let expr='',degrees=true,dark=true,history=[];
+const allowedFns={sin:1,cos:1,tan:1,asin:1,acos:1,atan:1,sqrt:1,log:1,ln:1,abs:1,exp:1};
+function tokenize(s){
+ s=s.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/π/g,'pi').replace(/\s+/g,'');
+ const re=/((?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?|[A-Za-z]+|[()+\-*/^%!])/gy,t=[];
+ let i=0;while(i<s.length){re.lastIndex=i;const m=re.exec(s);if(!m)throw Error('Invalid input');t.push(m[1]);i=re.lastIndex;}return t;
+}
+function evaluate(source){
+ const t=tokenize(source);let p=0;
+ const peek=()=>t[p],take=()=>t[p++];
+ const fact=n=>{if(n<0||!Number.isInteger(n)||n>170)throw Error('Factorial range: 0–170');let r=1;for(let i=2;i<=n;i++)r*=i;return r};
+ function primary(){
+  let x=take();if(x===undefined)throw Error('Incomplete expression');
+  if(x==='+')return unary();if(x==='-')return -unary();
+  if(x==='('){let v=add();if(take()!==')')throw Error('Missing )');return v;}
+  if(/^(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(x))return Number(x);
+  if(x==='pi')return Math.PI;if(x==='e')return Math.E;
+  if(allowedFns[x]){if(take()!=='(')throw Error('Use '+x+'(...)');let v=add();if(take()!==')')throw Error('Missing )');if(degrees&&['sin','cos','tan'].includes(x))v=v*Math.PI/180;let z=({sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,acos:Math.acos,atan:Math.atan,sqrt:Math.sqrt,log:Math.log10,ln:Math.log,abs:Math.abs,exp:Math.exp})[x](v);if(degrees&&['asin','acos','atan'].includes(x))z=z*180/Math.PI;return z;}
+  throw Error('Unknown value');
+ }
+ function postfix(){let v=primary();while(peek()==='!'){take();v=fact(v);}return v;}
+ function power(){let v=postfix();if(peek()==='^'){take();v=Math.pow(v,unary());}return v;}
+ function unary(){return power();}
+ function mul(){let v=unary();while(['*','/','%'].includes(peek())){let op=take(),b=unary();v=op==='*'?v*b:op==='/'?v/b:v%b;}return v;}
+ function add(){let v=mul();while(peek()==='+'||peek()==='-'){let op=take(),b=mul();v=op==='+'?v+b:v-b;}return v;}
+ let value=add();if(p<t.length)throw Error('Unexpected '+peek());if(!Number.isFinite(value))throw Error('Math error');return Number(value.toPrecision(12)).toString();
+}
+function render(){ $('expression').textContent=expr||'Ready';$('result').textContent=expr?'…':'0';$('status').textContent=degrees?'Degrees (DEG)':'Radians (RAD)';}
+function insert(v){if(v==='%'){expr+='/100';}else expr+=v;render();}
+function solve(){if(!expr)return;try{let ans=evaluate(expr);history.unshift({e:expr,a:ans});history=history.slice(0,60);expr=ans;$('expression').textContent='= '+history[0].e;$('result').textContent=ans;$('status').textContent='Calculated successfully';renderHistory();}catch(err){$('result').textContent='Error';$('status').textContent=err.message;}}
+function renderHistory(){const box=$('historyList');box.innerHTML='';if(!history.length){box.textContent='No calculations yet.';return;}history.forEach(h=>{const d=document.createElement('div');d.className='history-item';const a=document.createElement('span');a.textContent=h.e;const b=document.createElement('strong');b.textContent='= '+h.a;d.append(a,b);d.addEventListener('click',()=>{expr=h.a;render();});box.append(d);});}
+document.querySelectorAll('[data-insert]').forEach(b=>b.addEventListener('click',()=>insert(b.dataset.insert)));
+document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>{let a=b.dataset.action;if(a==='clear'){expr='';render();}if(a==='delete'){expr=expr.slice(0,-1);render();}if(a==='equals')solve();if(a==='sign'&&expr){expr='-('+expr+')';render();}}));
+$('angle').onclick=()=>{degrees=!degrees;$('angle').textContent=degrees?'DEG':'RAD';$('status').textContent=degrees?'Degrees (DEG)':'Radians (RAD)';};
+$('theme').onclick=()=>{dark=!dark;document.body.classList.toggle('light',!dark);$('theme').textContent=dark?'☼':'☾';};
+$('historyToggle').onclick=()=>{const p=$('historyPanel');p.style.display=p.style.display==='block'?'none':'block';};
+$('clearHistory').onclick=()=>{history=[];renderHistory();};
+document.addEventListener('keydown',e=>{if(/^[0-9.]$/.test(e.key))insert(e.key);else if(e.key==='+')insert('+');else if(e.key==='-')insert('−');else if(e.key==='*')insert('×');else if(e.key==='/'){e.preventDefault();insert('÷');}else if(e.key==='^')insert('^');else if(e.key==='('||e.key===')')insert(e.key);else if(e.key==='Enter'||e.key==='='){e.preventDefault();solve();}else if(e.key==='Backspace'){expr=expr.slice(0,-1);render();}else if(e.key==='Escape'){expr='';render();}});
+render();
+</script>
+</body>
+  </html>
